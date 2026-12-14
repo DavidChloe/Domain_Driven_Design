@@ -147,45 +147,150 @@ Hors périmètre de l'application : le **firmware du collier** (détection de la
 
 ### 3.1 Ubiquitous language du core domain (Gestion des alertes)
 
-| Terme métier | Définition dans ce contexte | Nom dans le code |
-| --- | --- | --- |
-| Porteur | La personne qui porte le collier et que l'alerte protège. Ici, un simple identifiant. | `IdPorteur` |
-| Aidant | Un proche prévenu en cas d'alerte (famille, voisin). | `IdAidant`, `AidantAPrevenir` |
-| Cercle d'aidants | La liste ordonnée des aidants d'un porteur, copiée au moment du signalement. | `CercleAidants` |
-| Rang | La place d'un aidant dans l'ordre d'escalade (1 = prévenu en premier). | `rang` |
-| Signalement | Ce qui fait naître une alerte : une chute détectée ou un SOS. | `Alerte.signaler()` |
-| Déclencheur | L'origine du signalement : chute détectée, SOS collier ou SOS application. | `Declencheur` |
-| SOS | Appel à l'aide volontaire du porteur : l'alerte part sans vérification. | `Declencheur.est_un_sos` |
-| Vérification | Les 30 s pendant lesquelles le porteur peut dire qu'il va bien. | `EN_VERIFICATION`, `DELAI_VERIFICATION` |
-| Annulation | Le porteur confirme qu'il va bien pendant la vérification ; aucun aidant n'est prévenu. | `confirmer_que_tout_va_bien()`, `ANNULEE`, `AlerteAnnulee` |
-| Déclencher | Faire partir l'alerte vers le cercle d'aidants. | `declencher()`, `DECLENCHEE`, `AlerteDeclenchee` |
-| Notification | L'envoi de l'alerte à un aidant précis, à un instant donné. | `Notification`, `AidantNotifie` |
-| Escalade | Notifier l'aidant de rang suivant quand personne n'a pris l'alerte en charge 5 min après la dernière notification. | `escalader()`, `DELAI_ESCALADE` |
-| Cercle épuisé | Tous les aidants ont été notifiés, aucun n'a pris l'alerte en charge. | `CercleEpuise` (évènement) |
-| Prise en charge | Un aidant notifié déclare s'occuper de l'alerte ; il en devient le responsable. | `prendre_en_charge()`, `responsable`, `PRISE_EN_CHARGE` |
-| Clôture, issue | Fin de l'alerte décidée par le responsable, avec son issue : porteur aidé, secours appelés ou fausse alerte. | `cloturer()`, `CLOTUREE`, `Issue` |
-| Fausse alerte | Une alerte déclenchée alors que le porteur n'avait pas besoin d'aide, constatée par le responsable à la clôture. | `Issue.FAUSSE_ALERTE` |
-| Position | Coordonnées et précision captées une seule fois, au signalement. | `Position` |
+<table>
+  <thead>
+    <tr>
+      <th>Terme métier</th>
+      <th>Définition dans ce contexte</th>
+      <th>Nom dans le code</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="background-color:#ea9999">
+      <td>Porteur</td>
+      <td>La personne qui porte le collier et que l'alerte protège. Ici, un simple identifiant.</td>
+      <td><code>IdPorteur</code></td>
+    </tr>
+    <tr style="background-color:#b6d7a8">
+      <td>Aidant</td>
+      <td>Un proche prévenu en cas d'alerte (famille, voisin).</td>
+      <td><code>IdAidant</code>, <code>AidantAPrevenir</code></td>
+    </tr>
+    <tr style="background-color:#b6d7a8">
+      <td>Cercle d'aidants</td>
+      <td>La liste ordonnée des aidants d'un porteur, copiée au moment du signalement.</td>
+      <td><code>CercleAidants</code></td>
+    </tr>
+    <tr style="background-color:#b6d7a8">
+      <td>Rang</td>
+      <td>La place d'un aidant dans l'ordre d'escalade (1 = prévenu en premier).</td>
+      <td><code>rang</code></td>
+    </tr>
+    <tr style="background-color:#a8ced7">
+      <td>Signalement</td>
+      <td>Ce qui fait naître une alerte : une chute détectée ou un SOS.</td>
+      <td><code>Alerte.signaler()</code></td>
+    </tr>
+    <tr style="background-color:#a8ced7">
+      <td>Déclencheur</td>
+      <td>L'origine du signalement : chute détectée, SOS collier ou SOS application.</td>
+      <td><code>Declencheur</code></td>
+    </tr>
+    <tr style="background-color:#a8ced7">
+      <td>SOS</td>
+      <td>Appel à l'aide volontaire du porteur : l'alerte part sans vérification.</td>
+      <td><code>Declencheur.est_un_sos</code></td>
+    </tr>
+    <tr style="background-color:#fff2cc">
+      <td>Vérification</td>
+      <td>Les 30 s pendant lesquelles le porteur peut dire qu'il va bien.</td>
+      <td><code>EN_VERIFICATION</code>, <code>DELAI_VERIFICATION</code></td>
+    </tr>
+    <tr style="background-color:#fff2cc">
+      <td>Annulation</td>
+      <td>Le porteur confirme qu'il va bien pendant la vérification ; aucun aidant n'est prévenu.</td>
+      <td><code>confirmer_que_tout_va_bien()</code>, <code>ANNULEE</code>, <code>AlerteAnnulee</code></td>
+    </tr>
+    <tr style="background-color:#fff2cc">
+      <td>Déclencher</td>
+      <td>Faire partir l'alerte vers le cercle d'aidants.</td>
+      <td><code>declencher()</code>, <code>DECLENCHEE</code>, <code>AlerteDeclenchee</code></td>
+    </tr>
+    <tr style="background-color:#ea9999">
+      <td>Notification</td>
+      <td>L'envoi de l'alerte à un aidant précis, à un instant donné.</td>
+      <td><code>Notification</code>, <code>AidantNotifie</code></td>
+    </tr>
+    <tr style="background-color:#fff2cc">
+      <td>Escalade</td>
+      <td>Notifier l'aidant de rang suivant quand personne n'a pris l'alerte en charge 5 min après la dernière notification.</td>
+      <td><code>escalader()</code>, <code>DELAI_ESCALADE</code></td>
+    </tr>
+    <tr style="background-color:#fff2cc">
+      <td>Cercle épuisé</td>
+      <td>Tous les aidants ont été notifiés, aucun n'a pris l'alerte en charge.</td>
+      <td><code>CercleEpuise</code> (évènement)</td>
+    </tr>
+    <tr style="background-color:#fff2cc">
+      <td>Prise en charge</td>
+      <td>Un aidant notifié déclare s'occuper de l'alerte ; il en devient le responsable.</td>
+      <td><code>prendre_en_charge()</code>, <code>responsable</code>, <code>PRISE_EN_CHARGE</code></td>
+    </tr>
+    <tr style="background-color:#fff2cc">
+      <td>Clôture, issue</td>
+      <td>Fin de l'alerte décidée par le responsable, avec son issue : porteur aidé, secours appelés ou fausse alerte.</td>
+      <td><code>cloturer()</code>, <code>CLOTUREE</code>, <code>Issue</code></td>
+    </tr>
+    <tr style="background-color:#fff2cc">
+      <td>Fausse alerte</td>
+      <td>Une alerte déclenchée alors que le porteur n'avait pas besoin d'aide, constatée par le responsable à la clôture.</td>
+      <td><code>Issue.FAUSSE_ALERTE</code></td>
+    </tr>
+    <tr>
+      <td>Position</td>
+      <td>Coordonnées et précision captées une seule fois, au signalement.</td>
+      <td><code>Position</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Statuts d'une alerte (`StatutAlerte`, une alerte est toujours dans un seul de ces 5 statuts) :
 
-```
-EN_VERIFICATION ──confirmer_que_tout_va_bien()──► ANNULEE
-       │
-       └──declencher()──► DECLENCHEE ──prendre_en_charge()──► PRISE_EN_CHARGE ──cloturer()──► CLOTUREE
-                    (un SOS entre directement ici)
-```
-
-### 3.2 Un même mot, plusieurs sens selon le contexte
+### Un même mot, plusieurs sens selon le contexte
 
 Ces différences de sens confirment le découpage en bounded contexts de la partie 2.
 
-| Terme | Gestion des alertes | Collier & appairage / firmware | Cercle d'aidants | Envoi de SMS |
-| --- | --- | --- | --- | --- |
-| Chute | Un déclencheur parmi trois | Un pic d'accélération suivi d'immobilité au-delà d'un seuil | — | — |
-| Alerte | L'agrégat central, avec son cycle de vie | Une trame BLE à transmettre | — | Un message à envoyer |
-| Aidant | Un identifiant, un numéro, un rang | — | Une personne : nom, lien avec le porteur, coordonnées, consentement | Un destinataire (un numéro) |
-| Porteur | Un identifiant | Le propriétaire du collier appairé | La personne protégée, avec son profil | — |
+<table>
+  <thead>
+    <tr>
+      <th>Terme</th>
+      <th style="background-color:#fff2cc">Gestion des alertes</th>
+      <th style="background-color:#a8ced7">Collier &amp; appairage / firmware</th>
+      <th style="background-color:#b6d7a8">Cercle d'aidants</th>
+      <th style="background-color:#ea9999">Envoi de SMS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Chute</td>
+      <td style="background-color:#fff2cc">Un déclencheur parmi trois</td>
+      <td style="background-color:#a8ced7">Un pic d'accélération suivi d'immobilité au-delà d'un seuil</td>
+      <td style="background-color:#b6d7a8">—</td>
+      <td style="background-color:#ea9999">—</td>
+    </tr>
+    <tr>
+      <td>Alerte</td>
+      <td style="background-color:#fff2cc">L'agrégat central, avec son cycle de vie</td>
+      <td style="background-color:#a8ced7">Une trame BLE à transmettre</td>
+      <td style="background-color:#b6d7a8">—</td>
+      <td style="background-color:#ea9999">Un message à envoyer</td>
+    </tr>
+    <tr>
+      <td>Aidant</td>
+      <td style="background-color:#fff2cc">Un identifiant, un numéro, un rang</td>
+      <td style="background-color:#a8ced7">—</td>
+      <td style="background-color:#b6d7a8">Une personne : nom, lien avec le porteur, coordonnées, consentement</td>
+      <td style="background-color:#ea9999">Un destinataire (un numéro)</td>
+    </tr>
+    <tr>
+      <td>Porteur</td>
+      <td style="background-color:#fff2cc">Un identifiant</td>
+      <td style="background-color:#a8ced7">Le propriétaire du collier appairé</td>
+      <td style="background-color:#b6d7a8">La personne protégée, avec son profil</td>
+      <td style="background-color:#ea9999">—</td>
+    </tr>
+  </tbody>
+</table>
 
 **Mots à éviter dans ce contexte :** *urgence* (ambigu : SOS ou alerte ?), *contact* (on dit aidant), *patient* (le porteur n'est pas un patient), *notification push* (le canal principal est le SMS ; une notification = un envoi à un aidant).
 
@@ -194,8 +299,6 @@ Ces différences de sens confirment le découpage en bounded contexts de la part
 ---
 
 ## 4. Concevoir le code
-
-*Aucun code n'est attendu pour ce rendu : les noms ci-dessous sont des hypothèses de conception, choisis pour appliquer l'ubiquitous language.*
 
 ### 4.1 Value objects et entities du core domain
 
@@ -225,3 +328,221 @@ Les statuts ne changent que par ces méthodes, qui portent les noms des commande
 Les délais concernent plusieurs alertes à la fois : c'est le domain service `SurveillanceDesDelais`, appelé régulièrement par le planificateur, qui les fait respecter en passant par le repository `AlerteRepository`.
 
 `Alerte.signaler()` est une **factory method** : elle applique les règles de création (statut initial selon le déclencheur). La `FabriqueAlerte` (factory class) l'utilise quand il faut d'abord récupérer le cercle d'aidants auprès du contexte Cercle d'aidants.
+
+---
+
+## Bonus — Diagramme UML du core domain 
+
+### Machine à états de l'agrégat `Alerte`
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> EN_VERIFICATION : signaler() — chute détectée
+    [*] --> DECLENCHEE : signaler() — SOS
+    EN_VERIFICATION --> ANNULEE : confirmer_que_tout_va_bien()
+    EN_VERIFICATION --> DECLENCHEE : délai 30 s écoulé
+    DECLENCHEE --> PRISE_EN_CHARGE : prendre_en_charge(aidant)
+    PRISE_EN_CHARGE --> CLOTUREE : cloturer(responsable, issue)
+    ANNULEE --> [*]
+    CLOTUREE --> [*]
+
+    note right of EN_VERIFICATION : Le porteur a 30 s\npour répondre
+    note right of DECLENCHEE : Escalade toutes les 5 min\njusqu'à prise en charge
+```
+
+### Diagramme de classes DDD
+
+```mermaid
+classDiagram
+    direction TB
+
+    %% ═══ AGGREGATE ROOT ═══
+    class Alerte {
+        <<aggregate root>>
+        +IdAlerte id
+        +IdPorteur idPorteur
+        +Declencheur declencheur
+        +StatutAlerte statut
+        +Position position
+        +CercleAidants cercle
+        +IdAidant responsable
+        +Issue issue
+        +DateTime dateSignalement
+        +List~Notification~ notifications
+        +signaler(IdPorteur, Declencheur, CercleAidants) Alerte
+        +rattacher_position(Position)
+        +confirmer_que_tout_va_bien()
+        +declencher()
+        +escalader()
+        +prendre_en_charge(IdAidant)
+        +cloturer(IdAidant, Issue)
+    }
+
+    %% ═══ ENTITY (interne à l'agrégat) ═══
+    class Notification {
+        <<entity>>
+        +IdAidant idAidant
+        +NumeroTelephone numero
+        +DateTime dateNotification
+    }
+
+    %% ═══ VALUE OBJECTS ═══
+    class CercleAidants {
+        <<value object>>
+        +List~AidantAPrevenir~ aidants
+        +aidantDuRang(int) AidantAPrevenir
+        +rangSuivant(int) int
+        +estEpuise(int) bool
+    }
+
+    class AidantAPrevenir {
+        <<value object>>
+        +IdAidant id
+        +NumeroTelephone numero
+        +int rang
+    }
+
+    class Position {
+        <<value object>>
+        +float latitude
+        +float longitude
+        +float precision
+    }
+
+    class NumeroTelephone {
+        <<value object>>
+        +String valeur
+    }
+
+    class IdAlerte {
+        <<value object>>
+        +String valeur
+    }
+
+    class IdPorteur {
+        <<value object>>
+        +String valeur
+    }
+
+    class IdAidant {
+        <<value object>>
+        +String valeur
+    }
+
+    %% ═══ ÉNUMÉRATIONS ═══
+    class Declencheur {
+        <<enumeration>>
+        CHUTE_DETECTEE
+        SOS_COLLIER
+        SOS_APPLICATION
+        +estUnSos() bool
+    }
+
+    class StatutAlerte {
+        <<enumeration>>
+        EN_VERIFICATION
+        ANNULEE
+        DECLENCHEE
+        PRISE_EN_CHARGE
+        CLOTUREE
+    }
+
+    class Issue {
+        <<enumeration>>
+        PORTEUR_AIDE
+        SECOURS_APPELES
+        FAUSSE_ALERTE
+    }
+
+    %% ═══ DOMAIN EVENTS ═══
+    class AlerteAnnulee {
+        <<domain event>>
+        +IdAlerte idAlerte
+        +DateTime date
+    }
+
+    class AlerteDeclenchee {
+        <<domain event>>
+        +IdAlerte idAlerte
+        +DateTime date
+    }
+
+    class AidantNotifie {
+        <<domain event>>
+        +IdAlerte idAlerte
+        +IdAidant idAidant
+        +NumeroTelephone numero
+        +DateTime date
+    }
+
+    class CercleEpuise {
+        <<domain event>>
+        +IdAlerte idAlerte
+        +DateTime date
+    }
+
+    class AlertePriseEnCharge {
+        <<domain event>>
+        +IdAlerte idAlerte
+        +IdAidant responsable
+        +DateTime date
+    }
+
+    class AlerteCloturee {
+        <<domain event>>
+        +IdAlerte idAlerte
+        +IdAidant responsable
+        +Issue issue
+        +DateTime date
+    }
+
+    %% ═══ REPOSITORY ═══
+    class AlerteRepository {
+        <<repository>>
+        +save(Alerte)
+        +findById(IdAlerte) Alerte
+        +findEnCoursNonPrisesEnCharge() List~Alerte~
+    }
+
+    %% ═══ FACTORY ═══
+    class FabriqueAlerte {
+        <<factory>>
+        +creer(IdPorteur, Declencheur) Alerte
+    }
+
+    %% ═══ DOMAIN SERVICE ═══
+    class SurveillanceDesDelais {
+        <<domain service>>
+        +verifierDelaisVerification()
+        +verifierDelaisEscalade()
+    }
+
+    %% ─── Composition interne de l'agrégat ───
+    Alerte "1" *-- "0..*" Notification : contient
+    Alerte *-- CercleAidants : copie figée au signalement
+    Alerte *-- Position : capturée une seule fois
+    Alerte --> StatutAlerte
+    Alerte --> Declencheur
+    Alerte --> Issue
+
+    %% ─── Composition des value objects ───
+    CercleAidants "1" *-- "1..*" AidantAPrevenir : ordonnés par rang
+    AidantAPrevenir --> IdAidant
+    AidantAPrevenir --> NumeroTelephone
+    Notification --> IdAidant
+    Notification --> NumeroTelephone
+
+    %% ─── Domain events publiés ───
+    Alerte ..> AlerteAnnulee : publie
+    Alerte ..> AlerteDeclenchee : publie
+    Alerte ..> AidantNotifie : publie
+    Alerte ..> CercleEpuise : publie
+    Alerte ..> AlertePriseEnCharge : publie
+    Alerte ..> AlerteCloturee : publie
+
+    %% ─── Infrastructure & services ───
+    AlerteRepository ..> Alerte : persiste / rehydrate
+    FabriqueAlerte ..> Alerte : crée via signaler()
+    SurveillanceDesDelais --> AlerteRepository : interroge
+```
