@@ -129,26 +129,9 @@ Chaque bounded context correspond à un sous-domaine (1 bounded context = 1 subd
 Hors périmètre de l'application : le **firmware du collier** (détection de la chute par l'accéléromètre), développé par l'équipe électronique du labo robotique dans le cadre d'un partenariat.
 
 ### 2.2 Context Mapping
-
-```mermaid
-flowchart LR
-    FW["Firmware du collier<br/>(équipe électronique)"]
-    COL["Collier & appairage<br/>Supporting"]
-    CER["Cercle d'aidants<br/>Supporting"]
-    ALE["Gestion des alertes<br/>CORE"]
-    GEO["Géolocalisation<br/>Generic"]
-    SMS["Envoi de SMS<br/>Generic"]
-
-    FW <-->|Partnership| COL
-    COL -->|"U → D<br/>Customer / Supplier + PL"| ALE
-    CER -->|"U → D<br/>OHS + PL"| ALE
-    GEO -->|"U → D<br/>Conformist"| ALE
-    SMS -->|"U → D<br/>ACL côté alertes"| ALE
-
-    style ALE fill:#f9d77e,stroke:#b8860b,stroke-width:3px
-```
-
-*U = upstream (fournisseur du modèle), D = downstream (consommateur).*
+  
+  ![Context Mapping —](images/04-context-mapping.png)
+  
 
 | Relation | Pattern | Justification |
 | --- | --- | --- |
